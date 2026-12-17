@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Write the static Ferralith site pages from one shared template.
+
+The output is plain HTML committed to the repository. GitHub Pages serves it
+as-is. Run:  python3 _site-src/build.py
+"""
+import os
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+BASE = "https://ferralith.com"
+OG_IMAGE = BASE + "/assets/brand/png/ferralith-og-1200x630.png"
+SLIPCURVE_APP = "https://gostrogis.github.io/SLIPCURVE/slipcurve-shell.html"
+HOLLOW_MARCH = "https://gostrogis.github.io/HOLLOW-MARCH/"
+EMAIL = "hello@ferralith.com"
+
+NAV = [
+    ("/about/", "About"),
+    ("/services/", "Services"),
+    ("/slipcurve/", "SlipCurve"),
+    ("/consulting/", "Consulting"),
+    ("/learning/", "Learning"),
+    ("/interactive/", "Interactive"),
+    ("/contact/", "Contact"),
+]
+
+HEAD = """<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ferralith Group Inc.">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ferralith Group logo">
+<meta property="og:locale" content="en_CA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{og}">
+<meta name="theme-color" content="#0d0f0e">
+<link rel="icon" href="/assets/brand/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/png/ferralith-app-icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap head-row">
+<a class="logo" href="/" aria-label="Ferralith Group home"><img src="/assets/brand/ferralith-wordmark-dark.svg" alt="Ferralith" width="{logo_w}" height="40"></a>
+<nav aria-label="Main">{nav}</nav>
+</div></header>
+<main id="main">
+"""
+
+FOOT = """</main>
+<footer class="site-foot"><div class="wrap foot-grid">
+<div><img src="/assets/brand/ferralith-group-dark.svg" alt="Ferralith Group" width="{foot_w}" height="44"></div>
+<div><p class="foot-h">Company</p><a href="/about/">About</a><a href="/services/">Services</a><a href="/contact/">Contact</a></div>
+<div><p class="foot-h">Divisions</p><a href="/slipcurve/">SlipCurve</a><a href="/consulting/">Ferralith Consulting</a><a href="/learning/">Ferralith Learning</a><a href="/interactive/">Ferralith Interactive</a></div>
+<div><p class="foot-h">Contact</p><a href="mailto:{email}">{email}</a></div>
+</div><div class="wrap foot-legal">&copy; Ferralith Group Inc.</div></footer>
+</body>
+</html>
+"""
+
+
+def svg_width(name, h):
+    with open(os.path.join(ROOT, "assets", "brand", name)) as fh:
+        s = fh.read()
+    vb = s.split('viewBox="', 1)[1].split('"', 1)[0].split()
+    return round(float(vb[2]) * h / float(vb[3]))
+
+
+def page(path, title, desc, body):
+    url = BASE + path
+    nav = "".join('<a href="%s"%s>%s</a>' % (href, ' aria-current="page"' if href == path else "", label)
+                  for href, label in NAV)
+    html = HEAD.format(title=title, desc=desc, url=url, og=OG_IMAGE, nav=nav,
+                       logo_w=svg_width("ferralith-wordmark-dark.svg", 40)) + body + FOOT.format(
+        email=EMAIL, foot_w=svg_width("ferralith-group-dark.svg", 44))
+    out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w") as fh:
+        fh.write(html)
+    return path
+
+
+def card(title, text, href=None, tag=None):
+    t = '<p class="tag">%s</p>' % tag if tag else ""
+    h = '<h3><a href="%s">%s</a></h3>' % (href, title) if href else "<h3>%s</h3>" % title
+    return '<div class="card">%s%s<p>%s</p></div>' % (t, h, text)
+
+
+def hero(kicker, h1, lead):
+    return ('<div class="wrap hero"><p class="kicker">%s</p><h1>%s</h1><p class="lead">%s</p>'
+            '<div class="rule"></div></div>\n') % (kicker, h1, lead)
+
+
+def section(heading, inner, sid=None):
+    i = ' id="%s"' % sid if sid else ""
+    return '<section%s><div class="wrap"><h2>%s</h2>%s</div></section>\n' % (i, heading, inner)
+
+
+SERVICES = [
+    ("Construction Management", "construction-management",
+     "Planning, coordination, and delivery of construction work, from first estimate to final walkthrough.",
+     "We plan and coordinate construction work across its full life: estimates and budgets, procurement, "
+     "trade coordination, site documentation, change management, and closeout."),
+    ("Project Management", "project-management",
+     "Scope, schedule, budget, and risk, held together across trades, consultants, and owners.",
+     "We set up and run the controls a project needs: a defined scope, a working schedule with a clear "
+     "critical path, cost tracking against budget, a risk register, and regular reporting to owners."),
+    ("Data Analytics", "data-analytics",
+     "Turning operational and spatial data into decisions that can be defended.",
+     "We gather, clean, and analyse operational and project data, then present it as reports and "
+     "dashboards that show what changed, why it matters, and what to do next."),
+    ("GIS", "gis",
+     "Mapping, land analysis, and spatial systems for development, infrastructure, and risk.",
+     "We build maps and spatial analyses for land development, infrastructure, and risk: site and "
+     "parcel analysis, constraint mapping, spatial data management, and print-ready map layouts."),
+    ("Software Development", "software-development",
+     "Tools for estimating, scheduling, mapping, and the work in between.",
+     "We build software for construction and land work. Our own product is SlipCurve, and we also "
+     "build focused tools for clients where off-the-shelf software does not fit."),
+    ("Game Development", "game-development",
+     "Original worlds built with the same rigour as the real ones we map.",
+     "Ferralith Interactive develops original games for PC, mobile, and console, along with "
+     "educational games that support our learning titles."),
+]
+
+BOOKS = [
+    ("Trades Numeracy", "Textbook",
+     "Workplace mathematics for the trades: whole numbers, fractions, decimals, percent and ratio, "
+     "units, formulas, perimeter, area, volume, right triangles, and trigonometry."),
+    ("Trades Numeracy", "Exercise Book",
+     "Practice for every chapter of the textbook, with fillable pages for working on screen or in print."),
+    ("Trades Numeracy", "Answer Key",
+     "Worked answers for the Trades Numeracy Exercise Book."),
+    ("Skills for Success", "Learner Textbook",
+     "A learner textbook covering the nine skills in Canada's Skills for Success framework, for "
+     "learning, work, and community."),
+    ("Skills for Success", "Practitioner Guide",
+     "A guide for instructors teaching the nine Skills for Success."),
+]
+
+
+def build():
+    pages = []
+
+    # Home
+    svc = "".join(card(n, s, "/services/#" + a) for n, a, s, _ in SERVICES)
+    div = "".join([
+        card("SlipCurve", "Estimating, scheduling, drawings, and GIS in one workspace for construction and land work.",
+             "/slipcurve/", "Product"),
+        card("Ferralith Consulting", "GIS and land-development consulting, construction management, and project delivery.",
+             "/consulting/", "Consulting"),
+        card("Ferralith Learning", "Textbooks, exercise books, and learning tools for the trades and Skills for Success.",
+             "/learning/", "Learning"),
+        card("Ferralith Interactive", "Games for PC, mobile, and console, including The Hollow March, a dark-fantasy action RPG.",
+             "/interactive/", "Interactive"),
+    ])
+    body = ('<div class="wrap hero"><h1>Iron in the ground.<br><em>Work built on it.</em></h1>'
+            '<p class="lead">Ferralith Group Inc. works where land, construction, and data meet: managing projects, '
+            'mapping territory, building software, and making games from the same ground truth.</p>'
+            '<div class="rule"></div><p class="actions"><a class="btn" href="/services/">Our services</a>'
+            '<a class="btn ghost" href="/contact/">Contact us</a></p></div>\n')
+    body += section("Services", '<div class="grid">%s</div>' % svc, "services")
+    body += section("Divisions", '<div class="divisions">%s</div>' % div, "divisions")
+    body += section("Contact", '<p class="big">Have a project in mind? Write to us at '
+                    '<a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL), "contact")
+    pages.append(page("/", "Ferralith Group Inc. | Construction, GIS, Data, Software, Games",
+                      "Ferralith Group Inc. provides construction management, project management, data analytics, "
+                      "GIS, software development, and game development.", body))
+
+    # About
+    body = hero("About", "One company, built on <em>ground truth.</em>",
+                "Ferralith Group Inc. is a Canadian company working across construction, land, data, software, "
+                "and games.")
+    body += section("What we do", (
+        "<div class=\"prose\"><p>Construction and land work run on information: drawings, schedules, budgets, "
+        "maps, and site records. Ferralith brings that work together. We manage projects, analyse land and "
+        "data, and build the software that holds it.</p>"
+        "<p>The same discipline carries into our learning titles and our games. Each one is built carefully and "
+        "tested against real use.</p></div>"))
+    body += section("Our divisions", '<div class="divisions">%s</div>' % "".join([
+        card("SlipCurve", "Our software for construction and land work.", "/slipcurve/", "Product"),
+        card("Ferralith Consulting", "Construction, project, GIS, and data consulting.", "/consulting/", "Consulting"),
+        card("Ferralith Learning", "Books and learning tools for the trades and Skills for Success.", "/learning/", "Learning"),
+        card("Ferralith Interactive", "Original and educational games.", "/interactive/", "Interactive"),
+    ]))
+    body += section("Where we are", '<p class="big">Ferralith Group Inc. is based in British Columbia, Canada, '
+                    'and works with clients by email and online.</p>')
+    pages.append(page("/about/", "About | Ferralith Group Inc.",
+                      "About Ferralith Group Inc., a Canadian company working across construction, land, data, "
+                      "software, and games.", body))
+
+    # Services
+    body = hero("Services", "Six disciplines. <em>One standard.</em>",
+                "From the first estimate to the final map, we cover the work that construction and land "
+                "projects depend on.")
+    items = "".join('<article class="svc" id="%s"><h3>%s</h3><p class="sum">%s</p><p>%s</p></article>' % (a, n, s, d)
+                    for n, a, s, d in SERVICES)
+    body += section("What we offer", '<div class="svc-list">%s</div>' % items)
+    body += section("Start a project", '<p class="big">Tell us about your project at '
+                    '<a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL))
+    pages.append(page("/services/", "Services | Ferralith Group Inc.",
+                      "Construction management, project management, data analytics, GIS, software development, "
+                      "and game development from Ferralith Group Inc.", body))
+
+    # SlipCurve
+    mods = [
+        ("Drawings", "Open, mark up, and edit PDF and CAD drawings in one editor. Takeoff tools read a drawing "
+         "set's schedules and symbol legend, find symbols on the plans, and trace runs along the line work. "
+         "Every takeoff line waits for a person to accept it."),
+        ("Project", "Plan and schedule work in a task grid and Gantt chart that edit the same plan. Link "
+         "predecessors, drag bars to change dates, and see the critical path recalculate. Set calendars, "
+         "constraints, deadlines, and baselines, and track progress against them."),
+        ("Schedule interchange", "Import Microsoft Project XML and Primavera P6 XML and XER files, and export "
+         "Project XML, XER, and MPP. The import screen lists anything a conversion leaves out."),
+        ("Estimating", "Build estimates step by step, turn them into proposals, and track bids by close date. "
+         "Keep contacts, a price book, supplier prices, and invoices in the same place. Tax lines come from "
+         "your own settings."),
+        ("GIS", "Create maps, catalogs, and scenes. Add spatial data, style layers, edit features, analyse "
+         "imagery, and export map layouts."),
+        ("Database", "Design tables, edit records in a datasheet, link records, and run grouped and joined queries."),
+        ("Office tools", "Write, Sheets, Layout, and Slides for project documents, pricing, and presentations, "
+         "plus Photo, Photo Library, and Video for site media."),
+        ("Studio", "An optional assistant that runs on your own hardware. It searches your project's registers "
+         "and documents and proposes edits for you to review."),
+    ]
+    items = "".join('<div class="card"><h3>%s</h3><p>%s</p></div>' % m for m in mods)
+    body = hero("SlipCurve", "Construction and land work in <em>one workspace.</em>",
+                "SlipCurve brings scheduling, drawings, estimating, and GIS together, so every tool works from "
+                "the same project.")
+    body += ('<div class="wrap"><p class="actions"><a class="btn" href="%s">Open SlipCurve</a>'
+             '<a class="btn ghost" href="/contact/">Ask about SlipCurve</a></p>'
+             '<p class="note">SlipCurve runs in your web browser.</p></div>\n') % SLIPCURVE_APP
+    body += section("What's inside", '<div class="grid">%s</div>' % items)
+    body += section("Questions", '<p class="big">For a walkthrough or to discuss your workflow, write to '
+                    '<a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL))
+    pages.append(page("/slipcurve/", "SlipCurve | Ferralith Group Inc.",
+                      "SlipCurve: scheduling, drawings, CAD markup, estimating, and GIS in one workspace for "
+                      "construction and land work.", body))
+
+    # Consulting
+    offers = [
+        ("GIS and land development", "Site and parcel analysis, constraint mapping, and spatial data for "
+         "development and infrastructure decisions."),
+        ("Construction management", "Estimating, procurement, trade coordination, documentation, and closeout."),
+        ("Project delivery", "Scope, schedule, cost, and risk controls, with clear reporting to owners."),
+        ("Data and reporting", "Analysis of project and operational data, delivered as reports and dashboards."),
+    ]
+    body = hero("Ferralith Consulting", "Advice grounded in <em>the work itself.</em>",
+                "Ferralith Consulting provides GIS and land-development consulting, construction management, "
+                "and project delivery.")
+    body += section("What we offer", '<div class="grid">%s</div>' % "".join(card(t, d) for t, d in offers))
+    body += section("Start a project", '<p class="big">Tell us about your project at '
+                    '<a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL))
+    pages.append(page("/consulting/", "Ferralith Consulting | Ferralith Group Inc.",
+                      "GIS and land-development consulting, construction management, and project delivery from "
+                      "Ferralith Consulting.", body))
+
+    # Learning
+    rows = "".join('<tr><td data-l="Title"><strong>%s</strong><br><span class="muted">%s</span></td><td data-l="About">%s</td>'
+                   '<td data-l="Formats">Paperback, ebook</td><td data-l="Status"><span class="status">In preparation</span></td></tr>' % b
+                   for b in BOOKS)
+    apps = "".join([
+        card("Shape Canvas", "Draw, measure, unfold, and export shapes.", tag="App"),
+        card("Numeracy Hub", "Trades numeracy practice, calculators, and exams.", tag="App"),
+    ])
+    body = hero("Ferralith Learning", "Books and tools for <em>the trades.</em>",
+                "Ferralith Learning publishes textbooks, exercise books, and learning tools for trades numeracy "
+                "and the Skills for Success.")
+    body += section("Books", (
+        '<div class="table-wrap"><table class="cat"><thead><tr><th>Title</th><th>About</th><th>Formats</th>'
+        '<th>Status</th></tr></thead><tbody>%s</tbody></table></div>') % rows)
+    body += section("Apps", '<div class="grid">%s</div><p class="note">Apps are in development.</p>' % apps)
+    body += section("Orders and enquiries", '<p class="big">For release dates, classroom sets, or institutional '
+                    'orders, write to <a href="mailto:%s">%s</a>.</p>'
+                    '<p class="note">Skills for Success is the Government of Canada\'s skills framework. '
+                    'The name is used here to describe what these books teach.</p>' % (EMAIL, EMAIL))
+    pages.append(page("/learning/", "Ferralith Learning | Ferralith Group Inc.",
+                      "Ferralith Learning catalogue: Trades Numeracy textbook, exercise book, and answer key, "
+                      "Skills for Success books, and learning apps.", body))
+
+    # Interactive
+    body = hero("Ferralith Interactive", "Original worlds, <em>built with rigour.</em>",
+                "Ferralith Interactive develops games for PC, mobile, and console.")
+    body += section("The Hollow March", (
+        '<div class="feature"><p class="tag">Dark-fantasy action RPG</p>'
+        '<p class="big">The Hollow March is a dark-fantasy action RPG from Ferralith Interactive.</p>'
+        '<p class="actions"><a class="btn" href="%s">Visit The Hollow March</a></p></div>') % HOLLOW_MARCH)
+    body += section("Educational games", '<p class="big">Educational games that support Ferralith Learning '
+                    'titles are in development.</p>')
+    body += section("Contact", '<p class="big">For press and partnership enquiries, write to '
+                    '<a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL))
+    pages.append(page("/interactive/", "Ferralith Interactive | Ferralith Group Inc.",
+                      "Ferralith Interactive develops games for PC, mobile, and console, including The Hollow "
+                      "March, a dark-fantasy action RPG.", body))
+
+    # Contact
+    body = hero("Contact", "Write to us.",
+                "Email is the best way to reach Ferralith Group Inc.")
+    body += section("Email", (
+        '<p class="email"><a href="mailto:%s">%s</a></p>'
+        '<div class="prose"><p>To help us respond quickly, include:</p><ul>'
+        '<li>which service or division your enquiry is about,</li>'
+        '<li>where the project or site is,</li>'
+        '<li>what you need and when you need it.</li></ul></div>') % (EMAIL, EMAIL))
+    pages.append(page("/contact/", "Contact | Ferralith Group Inc.",
+                      "Contact Ferralith Group Inc. by email at hello@ferralith.com.", body))
+
+    # 404 (not in sitemap)
+    page("/404/", "Page not found | Ferralith Group Inc.", "The page you asked for was not found.",
+         hero("Not found", "This page isn't here.", 'Try the <a href="/">home page</a> or '
+              '<a href="/contact/">contact us</a>.'))
+    src = os.path.join(ROOT, "404", "index.html")
+    html = open(src).read().replace(BASE + "/404/", BASE + "/404.html")
+    with open(os.path.join(ROOT, "404.html"), "w") as fh:
+        fh.write(html)
+    os.remove(src)
+    os.rmdir(os.path.join(ROOT, "404"))
+
+    # sitemap + robots
+    urls = "".join("<url><loc>%s%s</loc></url>" % (BASE, p) for p in pages)
+    with open(os.path.join(ROOT, "sitemap.xml"), "w") as fh:
+        fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/'
+                 'sitemap/0.9">%s</urlset>\n' % urls)
+    with open(os.path.join(ROOT, "robots.txt"), "w") as fh:
+        fh.write("User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % BASE)
+
+
+if __name__ == "__main__":
+    build()
