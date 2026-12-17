@@ -11,6 +11,7 @@ BASE = "https://ferralith.com"
 OG_IMAGE = BASE + "/assets/brand/png/ferralith-og-1200x630.png"
 SLIPCURVE_APP = "https://gostrogis.github.io/SLIPCURVE/slipcurve-shell.html"
 HOLLOW_MARCH = "https://gostrogis.github.io/HOLLOW-MARCH/"
+HOLLOW_MARCH_PLAY = HOLLOW_MARCH + "fight/title/"
 EMAIL = "hello@ferralith.com"
 
 NAV = [
@@ -45,12 +46,14 @@ HEAD = """<!doctype html>
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{og}">
-<meta name="theme-color" content="#0d0f0e">
+<meta name="theme-color" content="#07081a">
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/png/ferralith-app-icon-180.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -294,12 +297,29 @@ def build():
                       "Skills for Success books, and learning apps.", body))
 
     # Interactive
-    body = hero("Ferralith Interactive", "Original worlds, <em>built with rigour.</em>",
+    shots = [
+        ("hollow-march-title", "The title screen."),
+        ("hollow-march-rest-point", "A rest point at a brazier on a Dunmire floor."),
+        ("hollow-march-foes", "Named foes meet you on the floor."),
+        ("hollow-march-combat", "Close combat in the rain."),
+        ("hollow-march-pack", "Your pack and stash before you descend."),
+        ("hollow-march-floor", "Each floor is mapped as you explore it."),
+    ]
+    gallery = "".join('<li><figure><img src="/assets/interactive/%s.jpg" width="960" height="540" loading="lazy" '
+                      'alt="The Hollow March: %s"><figcaption>%s</figcaption></figure></li>'
+                      % (n, c.rstrip(".").lower(), c) for n, c in shots)
+    body = hero("Ferralith Interactive", "Original worlds, <em>built to be explored.</em>",
                 "Ferralith Interactive develops games for PC, mobile, and console.")
     body += section("The Hollow March", (
-        '<div class="feature"><p class="tag">Dark-fantasy action RPG</p>'
-        '<p class="big">The Hollow March is a dark-fantasy action RPG from Ferralith Interactive.</p>'
-        '<p class="actions"><a class="btn" href="%s">Visit The Hollow March</a></p></div>') % HOLLOW_MARCH)
+        '<p class="tag">Dark-fantasy action RPG</p>'
+        '<div class="showcase"><video autoplay muted loop playsinline preload="metadata" width="1280" height="720" '
+        'poster="/assets/interactive/hollow-march-gameplay.jpg" aria-label="The Hollow March gameplay">'
+        '<source src="/assets/interactive/hollow-march-gameplay.mp4" type="video/mp4"></video></div>'
+        '<p class="caption">Gameplay from The Hollow March.</p>'
+        '<p class="big" style="margin-top:28px">Descend through dungeon floors and face the named foes that hold them. '
+        'Rest at braziers, pack your provisions, and press deeper.</p>'
+        '<p class="actions"><a class="btn" href="%s">Play in your browser</a></p>') % HOLLOW_MARCH_PLAY)
+    body += section("Screenshots", '<ul class="gallery">%s</ul>' % gallery)
     body += section("Educational games", '<p class="big">Educational games that support Ferralith Learning '
                     'titles are in development.</p>')
     body += section("Contact", '<p class="big">For press and partnership enquiries, write to '
