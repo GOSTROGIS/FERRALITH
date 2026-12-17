@@ -62,6 +62,7 @@ table.cat{width:100%;border-collapse:collapse;min-width:620px}
 .cat th{font-family:var(--sans);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:600;padding:0 16px 12px 0;border-bottom:1px solid var(--line)}
 .cat td{padding:18px 16px 18px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--muted)}
 .cat td strong{color:var(--ink);font-weight:normal;font-size:1.1rem}
+.cat img.cover{display:block;width:120px;height:auto;margin:0 0 12px;border:1px solid var(--line)}
 .status{font-family:var(--sans);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ochre);white-space:nowrap}
 
 .site-foot{border-top:1px solid var(--line);padding:44px 0 28px;font-size:.95rem}

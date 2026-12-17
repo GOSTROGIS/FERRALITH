@@ -270,9 +270,12 @@ def build():
                       "Ferralith Consulting.", body))
 
     # Learning
-    rows = "".join('<tr><td data-l="Title"><strong>%s</strong><br><span class="muted">%s</span></td><td data-l="About">%s</td>'
-                   '<td data-l="Formats">Paperback, ebook</td><td data-l="Status"><span class="status">In preparation</span></td></tr>' % b
-                   for b in BOOKS)
+    rows = "".join('<tr><td data-l="Title"><img class="cover" src="/assets/covers/%s.jpg" width="120" height="192" '
+                   'alt="Cover of %s: %s" loading="lazy"><strong>%s</strong><br><span class="muted">%s</span></td>'
+                   '<td data-l="About">%s</td><td data-l="Formats">Paperback, ebook</td>'
+                   '<td data-l="Status"><span class="status">In preparation</span></td></tr>'
+                   % (("%s-%s" % (s, k)).lower().replace(" ", "-"), s, k, s, k, a)
+                   for s, k, a in BOOKS)
     apps = "".join([
         card("Shape Canvas", "Draw, measure, unfold, and export shapes.", tag="App"),
         card("Numeracy Hub", "Trades numeracy practice, calculators, and exams.", tag="App"),
@@ -285,9 +288,7 @@ def build():
         '<th>Status</th></tr></thead><tbody>%s</tbody></table></div>') % rows)
     body += section("Apps", '<div class="grid">%s</div><p class="note">Apps are in development.</p>' % apps)
     body += section("Orders and enquiries", '<p class="big">For release dates, classroom sets, or institutional '
-                    'orders, write to <a href="mailto:%s">%s</a>.</p>'
-                    '<p class="note">Skills for Success is the Government of Canada\'s skills framework. '
-                    'The name is used here to describe what these books teach.</p>' % (EMAIL, EMAIL))
+                    'orders, write to <a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL))
     pages.append(page("/learning/", "Ferralith Learning | Ferralith Group Inc.",
                       "Ferralith Learning catalogue: Trades Numeracy textbook, exercise book, and answer key, "
                       "Skills for Success books, and learning apps.", body))
