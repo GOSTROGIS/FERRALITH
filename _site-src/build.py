@@ -13,6 +13,8 @@ SLIPCURVE_APP = "https://gostrogis.github.io/SLIPCURVE/slipcurve-shell.html"
 HOLLOW_MARCH = "https://gostrogis.github.io/HOLLOW-MARCH/"
 HOLLOW_MARCH_PLAY = HOLLOW_MARCH + "fight/title/"
 EMAIL = "hello@ferralith.com"
+PHONE = "778-814-4087"
+PHONE_TEL = "+17788144087"
 
 NAV = [
     ("/about/", "About"),
@@ -69,7 +71,7 @@ FOOT = """</main>
 <div><img src="/assets/brand/ferralith-group-dark.svg" alt="Ferralith Group" width="{foot_w}" height="44"></div>
 <div><p class="foot-h">Company</p><a href="/about/">About</a><a href="/services/">Services</a><a href="/contact/">Contact</a></div>
 <div><p class="foot-h">Divisions</p><a href="/slipcurve/">SlipCurve</a><a href="/consulting/">Ferralith Consulting</a><a href="/learning/">Ferralith Learning</a><a href="/interactive/">Ferralith Interactive</a></div>
-<div><p class="foot-h">Contact</p><a href="mailto:{email}">{email}</a></div>
+<div><p class="foot-h">Contact</p><a href="mailto:{email}">{email}</a><a href="tel:{tel}">{phone}</a></div>
 </div><div class="wrap foot-legal">&copy; Ferralith Group Inc.</div></footer>
 </body>
 </html>
@@ -89,7 +91,7 @@ def page(path, title, desc, body):
                   for href, label in NAV)
     html = HEAD.format(title=title, desc=desc, url=url, og=OG_IMAGE, nav=nav,
                        logo_w=svg_width("ferralith-wordmark-dark.svg", 40)) + body + FOOT.format(
-        email=EMAIL, foot_w=svg_width("ferralith-group-dark.svg", 44))
+        email=EMAIL, tel=PHONE_TEL, phone=PHONE, foot_w=svg_width("ferralith-group-dark.svg", 44))
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as fh:
@@ -329,16 +331,17 @@ def build():
                       "March, a dark-fantasy action RPG.", body))
 
     # Contact
-    body = hero("Contact", "Write to us.",
-                "Email is the best way to reach Ferralith Group Inc.")
+    body = hero("Contact", "Get in touch.",
+                "Email or call Ferralith Group Inc.")
     body += section("Email", (
         '<p class="email"><a href="mailto:%s">%s</a></p>'
         '<div class="prose"><p>To help us respond quickly, include:</p><ul>'
         '<li>which service or division your enquiry is about,</li>'
         '<li>where the project or site is,</li>'
         '<li>what you need and when you need it.</li></ul></div>') % (EMAIL, EMAIL))
+    body += section("Phone", '<p class="email"><a href="tel:%s">%s</a></p>' % (PHONE_TEL, PHONE))
     pages.append(page("/contact/", "Contact | Ferralith Group Inc.",
-                      "Contact Ferralith Group Inc. by email at hello@ferralith.com.", body))
+                      "Contact Ferralith Group Inc. by email at hello@ferralith.com or by phone at %s." % PHONE, body))
 
     # 404 (not in sitemap)
     page("/404/", "Page not found | Ferralith Group Inc.", "The page you asked for was not found.",
