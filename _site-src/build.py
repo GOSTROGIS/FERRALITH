@@ -6,6 +6,8 @@ as-is. Run:  python3 _site-src/build.py
 """
 import os
 
+import art
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 BASE = "https://ferralith.com"
 OG_IMAGE = BASE + "/assets/brand/png/ferralith-og-1200x630.png"
@@ -55,7 +57,7 @@ HEAD = """<!doctype html>
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=2">
+<link rel="stylesheet" href="/assets/site.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -99,10 +101,11 @@ def page(path, title, desc, body):
     return path
 
 
-def card(title, text, href=None, tag=None):
+def card(title, text, href=None, tag=None, pic=""):
     t = '<p class="tag">%s</p>' % tag if tag else ""
     h = '<h3><a href="%s">%s</a></h3>' % (href, title) if href else "<h3>%s</h3>" % title
-    return '<div class="card">%s%s<p>%s</p></div>' % (t, h, text)
+    cls = "card div-card" if pic else "card"
+    return '<div class="%s">%s%s%s<p>%s</p></div>' % (cls, pic, t, h, text)
 
 
 def hero(kicker, h1, lead):
@@ -160,24 +163,28 @@ BOOKS = [
 
 def build():
     pages = []
+    os.makedirs(os.path.join(ROOT, "assets", "art"), exist_ok=True)
+    with open(os.path.join(ROOT, "assets", "art", "contours.svg"), "w") as fh:
+        fh.write(art.contour_field())
 
     # Home
     svc = "".join(card(n, s, "/services/#" + a) for n, a, s, _ in SERVICES)
     div = "".join([
         card("SlipCurve", "Estimating, scheduling, drawings, and GIS in one workspace for construction and land work.",
-             "/slipcurve/", "Product"),
+             "/slipcurve/", "Product", art.division_art("slipcurve")),
         card("Ferralith Consulting", "GIS and land-development consulting, construction management, and project delivery.",
-             "/consulting/", "Consulting"),
+             "/consulting/", "Consulting", art.division_art("consulting")),
         card("Ferralith Learning", "Textbooks, exercise books, and learning tools for the trades and Skills for Success.",
-             "/learning/", "Learning"),
+             "/learning/", "Learning", art.division_art("learning")),
         card("Ferralith Interactive", "Games for PC, mobile, and console, including The Hollow March, a dark-fantasy action RPG.",
-             "/interactive/", "Interactive"),
+             "/interactive/", "Interactive", art.division_art("interactive")),
     ])
-    body = ('<div class="wrap hero"><h1>Iron in the ground.<br><em>Work built on it.</em></h1>'
+    body = ('<div class="wrap hero home"><div class="hero-text"><h1>Iron in the ground.<br><em>Work built on it.</em></h1>'
             '<p class="lead">Ferralith Group Inc. works where land, construction, and data meet: managing projects, '
             'mapping territory, building software, and making games from the same ground truth.</p>'
             '<div class="rule"></div><p class="actions"><a class="btn" href="/services/">Our services</a>'
-            '<a class="btn ghost" href="/contact/">Contact us</a></p></div>\n')
+            '<a class="btn ghost" href="/contact/">Contact us</a></p></div>'
+            '<div class="hero-visual">' + art.hero_scene() + '</div></div>\n')
     body += section("Services", '<div class="grid">%s</div>' % svc, "services")
     body += section("Divisions", '<div class="divisions">%s</div>' % div, "divisions")
     body += section("Contact", '<p class="big">Have a project in mind? Write to us at '
@@ -303,7 +310,7 @@ def build():
         ("hollow-march-title", "The title screen."),
         ("hollow-march-rest-point", "A rest point at a brazier on a Dunmire floor."),
         ("hollow-march-foes", "Named foes meet you on the floor."),
-        ("hollow-march-combat", "Close combat in the rain."),
+        ("hollow-march-combat", "Combat on the floor, in whatever weather the march brings."),
         ("hollow-march-pack", "Your pack and stash before you descend."),
         ("hollow-march-floor", "Each floor is mapped as you explore it."),
     ]
