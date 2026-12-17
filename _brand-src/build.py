@@ -274,7 +274,7 @@ def emblem_svg(theme="dark", p="fe", bg=None):
     return wrap(EMBLEM_BOX, body, theme, p, w=EMBLEM_BOX[2] * 4, h=EMBLEM_BOX[3] * 4, bg=bg)
 
 
-def learning_badge_svg(p="fb"):
+def learning_badge_svg(p="fb", plate=True):
     """Ferralith Learning badge in the 1800 x 1650 box the Learning apps and books use:
     a paper plate with the 3D mark above FERRALITH and LEARNING. Readable on light and dark pages."""
     mx, my, mw, mh = MARK_BOX
@@ -284,8 +284,8 @@ def learning_badge_svg(p="fb"):
     d1, _ = text_path("FERRALITH", FONT_WORD, 250, 0.08, 900 - w1 / 2, 1290)
     d2, w2 = text_path("LEARNING", FONT_SUB, 150, 0.34, 0, 0)
     d2, _ = text_path("LEARNING", FONT_SUB, 150, 0.34, 900 - w2 / 2, 1545)
-    body = ('<rect x="10" y="10" width="1780" height="1630" rx="150" fill="#f7f4ef" stroke="#d9d2c6" stroke-width="12"/>'
-            + mark + '<path d="%s" fill="%s"/><path d="%s" fill="%s"/>' % (d1, INK, d2, RUST))
+    body = (('<rect x="10" y="10" width="1780" height="1630" rx="150" fill="#f7f4ef" stroke="#d9d2c6" stroke-width="12"/>'
+             if plate else "") + mark + '<path d="%s" fill="%s"/><path d="%s" fill="%s"/>' % (d1, INK, d2, RUST))
     return wrap((0, 0, 1800, 1650), body, "light", p, title="Ferralith Learning")
 
 
