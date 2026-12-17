@@ -50,7 +50,7 @@ HEAD = """<!doctype html>
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{og}">
-<meta name="theme-color" content="#07081a">
+<meta name="theme-color" content="#15110e">
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/png/ferralith-app-icon-180.png">

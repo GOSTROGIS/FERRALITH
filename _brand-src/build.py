@@ -27,9 +27,9 @@ FONT_SUB = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
 
 INK = "#1f2221"          # wordmark on light
 PAPER = "#ece7dd"        # wordmark on dark
-DARK_BG = "#07081a"      # site basalt
-RUST = "#b4552d"
-RUST_ON_DARK = "#ff6a2b"
+DARK_BG = "#15110e"      # site basalt (iron-black soil)
+RUST = "#9e3b22"         # hematite, on light
+RUST_ON_DARK = "#c4602b" # rust, on dark
 
 # Front faces, 64-unit grid: (x, y, w, h, role). Roles s0..s3 stone, "bar" iron.
 MARK64 = [
@@ -52,7 +52,7 @@ STONE = {
     "light": {"s0": "#c9c2b5", "s1": "#a9a296", "s2": "#8a8378", "s3": "#6d675f"},
     "dark":  {"s0": "#dcd6ca", "s1": "#bbb4a8", "s2": "#979085", "s3": "#78736b"},
 }
-CONTOUR = {"light": "#0f7d63", "dark": "#16c49a"}
+CONTOUR = {"light": "#8a5a2e", "dark": "#c08a4e"}   # topo-map brown
 
 
 # ---------- small helpers ----------
@@ -163,14 +163,14 @@ def defs(p, theme):
     """Gradients and filters, ids prefixed with p so several marks can share a page."""
     lit_hi, lit_lo = (".16", ".18") if theme == "dark" else (".22", ".12")
     return (
-        '<linearGradient id="{p}iron" x1="0" x2="1"><stop offset="0" stop-color="#ff6a2b"/>'
-        '<stop offset=".55" stop-color="#ff3f5e"/><stop offset="1" stop-color="#b8308f"/></linearGradient>'
-        '<linearGradient id="{p}irontop" x1="0" x2="1"><stop offset="0" stop-color="#ffd36a"/>'
-        '<stop offset="1" stop-color="#ff9a5c"/></linearGradient>'
+        '<linearGradient id="{p}iron" x1="0" x2="1"><stop offset="0" stop-color="#c4602b"/>'
+        '<stop offset=".55" stop-color="#a8442a"/><stop offset="1" stop-color="#6e2a1a"/></linearGradient>'
+        '<linearGradient id="{p}irontop" x1="0" x2="1"><stop offset="0" stop-color="#e8c27a"/>'
+        '<stop offset="1" stop-color="#d98a4a"/></linearGradient>'
         '<linearGradient id="{p}lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="{hi}"/>'
         '<stop offset="1" stop-color="#000" stop-opacity="{lo}"/></linearGradient>'
-        '<linearGradient id="{p}tide" x1="0" x2="1"><stop offset="0" stop-color="#16e0b0"/>'
-        '<stop offset=".6" stop-color="#3ab8ff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient>'
+        '<linearGradient id="{p}tide" x1="0" x2="1"><stop offset="0" stop-color="#8c9a5a"/>'
+        '<stop offset=".6" stop-color="#a07a52"/><stop offset="1" stop-color="#8d989c"/></linearGradient>'
         '<filter id="{p}glow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="1.6"/></filter>'
         '<filter id="{p}soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="1.2"/></filter>'
     ).format(p=p, hi=lit_hi, lo=lit_lo)
@@ -192,7 +192,7 @@ def f_body(theme="dark", geom=MARK64, depth=DEPTH, detail=True, p="fm", dx=0.0, 
     bars = [g for g in geom if g[4] == "bar"]
     if not mono and detail and bars:
         x, y, w, h, _ = bars[0]
-        b.append('<rect x="%g" y="%g" width="%g" height="%g" fill="#ff4a4a" opacity="%s" filter="url(#%sglow)"/>'
+        b.append('<rect x="%g" y="%g" width="%g" height="%g" fill="#e0702a" opacity="%s" filter="url(#%sglow)"/>'
                  % (x, y, w + 5, h, ".55" if theme == "dark" else ".28", p))
     for i, (x, y, w, h, r) in enumerate(reversed(geom)):
         front = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
@@ -204,7 +204,7 @@ def f_body(theme="dark", geom=MARK64, depth=DEPTH, detail=True, p="fm", dx=0.0, 
             b.append(poly(front, ink))
             continue
         if r == "bar":
-            fr, tp, sd = "url(#%siron)" % p, "url(#%sirontop)" % p, "#7c1c52"
+            fr, tp, sd = "url(#%siron)" % p, "url(#%sirontop)" % p, "#4a1f12"
         else:
             c = pal[r]
             fr, tp, sd = c, mix(c, "#ffffff", .3), mix(c, "#000000", .42)
@@ -231,20 +231,20 @@ def tile_body(p="fm", x0=4, x1=62, y0=57, th=4.5, z0=-7, z1=DEPTH + 7, theme="da
     """Terrain block the emblem stands on: map tile on top, cross-section on the edge."""
     b = ['<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="5" fill="#000" opacity=".45" filter="url(#%ssoft)"/>'
          % ((x0 + x1) / 2 + 4, y0 + th + 1.5, (x1 - x0) / 2 + 4, p)]
-    b.append(poly([P(x1, y0, z0), P(x1, y0, z1), P(x1, y0 + th, z1), P(x1, y0 + th, z0)], "#2a2d3f"))
+    b.append(poly([P(x1, y0, z0), P(x1, y0, z1), P(x1, y0 + th, z1), P(x1, y0 + th, z0)], "#2a221c"))
     t0 = y0
-    for frac, c in zip((0.22, 0.3, 0.2, 0.28), ("#5b4b3f", "#8a6a4e", "#3f3a46", "#6e5a4a")):
+    for frac, c in zip((0.22, 0.3, 0.2, 0.28), ("#5b4b3f", "#8a6a4e", "#3d3630", "#6e5a4a")):
         hh = th * frac
         b.append(poly([P(x0, t0, z0), P(x1, t0, z0), P(x1, t0 + hh, z0), P(x0, t0 + hh, z0)], c))
         t0 += hh
-    top = "#11163a" if theme == "dark" else "#1b2150"
+    top = "#1c1713" if theme == "dark" else "#2a221c"
     b.append(poly([P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)], top))
     g = []
     for gx in range(int(x0), int(x1) + 1, 6):
         g.append("M%.2f %.2fL%.2f %.2f" % (P(gx, y0, z0) + P(gx, y0, z1)))
     for gz in range(int(z0), int(z1) + 1, 4):
         g.append("M%.2f %.2fL%.2f %.2f" % (P(x0, y0, gz) + P(x1, y0, gz)))
-    b.append('<path d="%s" stroke="#3ab8ff" stroke-opacity=".22" stroke-width=".22" fill="none"/>' % "".join(g))
+    b.append('<path d="%s" stroke="#a07a52" stroke-opacity=".3" stroke-width=".22" fill="none"/>' % "".join(g))
     d = "".join(contour_d(x0, x1 - x0, z0, z1 - z0, y0, L, TILE_HILLS) for L in (0.08, 0.2, 0.34, 0.5, 0.66, 0.82))
     b.append('<path d="%s" fill="none" stroke="url(#%stide)" stroke-width="0.22" stroke-linecap="round"/>' % (d, p))
     return "".join(b)
@@ -354,7 +354,7 @@ def app_icon_svg():
     inner = tile_body("fa") + f_body("dark", p="fa")
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" '
             'aria-label="Ferralith"><title>Ferralith</title><defs>%s<radialGradient id="fabg" cx=".5" cy=".38" r=".75">'
-            '<stop offset="0" stop-color="#1b1f4d"/><stop offset="1" stop-color="%s"/></radialGradient></defs>'
+            '<stop offset="0" stop-color="#2f261f"/><stop offset="1" stop-color="%s"/></radialGradient></defs>'
             '<rect width="512" height="512" fill="url(#fabg)"/><g transform="translate(%g %g) scale(%g)">%s</g></svg>\n'
             % (defs("fa", "dark"), DARK_BG, 256 - (ex + ew / 2) * s, 262 - (ey + eh / 2) * s, s, inner))
 
@@ -412,7 +412,7 @@ def main():
                             res=0.08, flat=True) for L in (0.1, 0.25, 0.4, 0.55, 0.7, 0.85))
     og = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" '
           'aria-label="Ferralith Group"><title>Ferralith Group</title><defs>%s</defs><rect width="1200" height="630" fill="%s"/>'
-          '<path d="%s" fill="none" stroke="#3ab8ff" stroke-opacity=".16" stroke-width="2"/>'
+          '<path d="%s" fill="none" stroke="#a07a52" stroke-opacity=".2" stroke-width="2"/>'
           '<g transform="translate(%g %g) scale(%g)">%s</g>'
           '<path d="%s" fill="%s"/><path d="%s" fill="%s"/></svg>\n'
           % (defs("fo", "dark"), DARK_BG, bgc, 40 - ex * s, 80 - ey * s, s,
