@@ -13,6 +13,7 @@ BASE = "https://ferralith.com"
 OG_IMAGE = BASE + "/assets/brand/png/ferralith-og-1200x630.png"
 SLIPCURVE_APP = "https://gostrogis.github.io/SLIPCURVE/slipcurve-shell.html"
 CNC_DEMO = "/learning/cnc-demo/"
+SHAPE_DEMO = "/learning/shape-canvas-demo/"
 CNC_SHOWCASE = [
     ("mill", "Mill demonstration", "Mill: facing, pockets, recesses, slots and drilling"),
     ("lathe", "Lathe demonstration", "Lathe: profiles, tapers, radii, domes and grooves"),
@@ -61,7 +62,7 @@ HEAD = """<!doctype html>
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=6">
+<link rel="stylesheet" href="/assets/site.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -314,6 +315,13 @@ def build():
         '<div class="table-wrap"><table class="cat"><thead><tr><th>Title</th><th>About</th><th>Formats</th>'
         '<th>Status</th></tr></thead><tbody>%s</tbody></table></div>') % rows)
     body += section("CNC workshop", cnc, "cnc")
+    shapes = ('<p class="big">Shape Canvas draws a shape with its sizes, works out every other size, and shows each '
+              'calculation step by step, down to the keys on the calculator. This demonstration plays through the shapes '
+              'one after another.</p><div class="sims sims-one"><figure class="sim sim-wide"><iframe src="%sindex.html" '
+              'title="Shape Canvas demonstration" loading="lazy" tabindex="-1"></iframe><figcaption>Flat shapes, solids '
+              'and their flat patterns, with the law of sines and cosines wherever a shape holds a triangle.</figcaption>'
+              '</figure></div>' % SHAPE_DEMO)
+    body += section("Shape Canvas", shapes, "shape-canvas")
     body += section("Apps", '<div class="grid">%s</div><p class="note">Apps are in development.</p>' % apps)
     body += section("Orders and enquiries", '<p class="big">For release dates, classroom sets, or institutional '
                     'orders, write to <a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL))
