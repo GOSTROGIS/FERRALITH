@@ -21,7 +21,6 @@ PHONE_TEL = "+17788144087"
 NAV = [
     ("/about/", "About"),
     ("/services/", "Services"),
-    ("/slipcurve/", "SlipCurve"),
     ("/consulting/", "Consulting"),
     ("/learning/", "Learning"),
     ("/interactive/", "Interactive"),
@@ -72,7 +71,7 @@ FOOT = """</main>
 <footer class="site-foot"><div class="wrap foot-grid">
 <div><img src="/assets/brand/ferralith-group-dark.svg" alt="Ferralith Group" width="{foot_w}" height="44"></div>
 <div><p class="foot-h">Company</p><a href="/about/">About</a><a href="/services/">Services</a><a href="/contact/">Contact</a></div>
-<div><p class="foot-h">Divisions</p><a href="/slipcurve/">SlipCurve</a><a href="/consulting/">Ferralith Consulting</a><a href="/learning/">Ferralith Learning</a><a href="/interactive/">Ferralith Interactive</a></div>
+<div><p class="foot-h">Divisions</p><a href="/consulting/">Ferralith Consulting</a><a href="/learning/">Ferralith Learning</a><a href="/interactive/">Ferralith Interactive</a></div>
 <div><p class="foot-h">Contact</p><a href="mailto:{email}">{email}</a><a href="tel:{tel}">{phone}</a></div>
 </div><div class="wrap foot-legal">&copy; Ferralith Group Inc.</div></footer>
 </body>
@@ -89,7 +88,7 @@ def svg_width(name, h):
 
 def page(path, title, desc, body):
     url = BASE + path
-    nav = "".join('<a href="%s"%s>%s</a>' % (href, ' aria-current="page"' if href == path else "", label)
+    nav = "".join('<a href="%s"%s>%s</a>' % (href, ' aria-current="page"' if href == path or (href, path) == ("/consulting/", "/slipcurve/") else "", label)
                   for href, label in NAV)
     html = HEAD.format(title=title, desc=desc, url=url, og=OG_IMAGE, nav=nav,
                        logo_w=svg_width("ferralith-wordmark-dark.svg", 40)) + body + FOOT.format(
@@ -137,8 +136,9 @@ SERVICES = [
      "parcel analysis, constraint mapping, spatial data management, and print-ready map layouts."),
     ("Software Development", "software-development",
      "Tools for estimating, scheduling, mapping, and the work in between.",
-     "We build software for construction and land work. Our own product is SlipCurve, and we also "
-     "build focused tools for clients where off-the-shelf software does not fit."),
+     "We build software for construction and land work. SlipCurve, the workspace behind our consulting and "
+     "construction management, is our own, and we also build focused tools for clients where off-the-shelf "
+     "software does not fit."),
     ("Game Development", "game-development",
      "Original worlds built with the same rigour as the real ones we map.",
      "Ferralith Interactive develops original games for PC, mobile, and console, along with "
@@ -170,9 +170,8 @@ def build():
     # Home
     svc = "".join(card(n, s, "/services/#" + a) for n, a, s, _ in SERVICES)
     div = "".join([
-        card("SlipCurve", "Estimating, scheduling, drawings, and GIS in one workspace for construction and land work.",
-             "/slipcurve/", "Product", art.division_art("slipcurve")),
-        card("Ferralith Consulting", "GIS and land-development consulting, construction management, and project delivery.",
+        card("Ferralith Consulting", "GIS and land-development consulting, construction management, and project delivery, "
+             'run on <a href="/slipcurve/">SlipCurve</a>, our software for construction and land work.',
              "/consulting/", "Consulting", art.division_art("consulting")),
         card("Ferralith Learning", "Textbooks, exercise books, and learning tools for the trades and Skills for Success.",
              "/learning/", "Learning", art.division_art("learning")),
@@ -204,8 +203,8 @@ def build():
         "<p>The same discipline carries into our learning titles and our games. Each one is built carefully and "
         "tested against real use.</p></div>"))
     body += section("Our divisions", '<div class="divisions">%s</div>' % "".join([
-        card("SlipCurve", "Our software for construction and land work.", "/slipcurve/", "Product"),
-        card("Ferralith Consulting", "Construction, project, GIS, and data consulting.", "/consulting/", "Consulting"),
+        card("Ferralith Consulting", 'Construction, project, GIS, and data consulting, with <a href="/slipcurve/">SlipCurve</a>, '
+             "our software for construction and land work.", "/consulting/", "Consulting"),
         card("Ferralith Learning", "Books and learning tools for the trades and Skills for Success.", "/learning/", "Learning"),
         card("Ferralith Interactive", "Original and educational games.", "/interactive/", "Interactive"),
     ]))
@@ -250,7 +249,7 @@ def build():
          "and documents and proposes edits for you to review."),
     ]
     items = "".join('<div class="card"><h3>%s</h3><p>%s</p></div>' % m for m in mods)
-    body = hero("SlipCurve", "Construction and land work in <em>one workspace.</em>",
+    body = hero("Ferralith Consulting", "SlipCurve: construction and land work in <em>one workspace.</em>",
                 "SlipCurve brings scheduling, drawings, estimating, and GIS together, so every tool works from "
                 "the same project.")
     body += ('<div class="wrap"><p class="actions"><a class="btn" href="%s">Open SlipCurve</a>'
@@ -270,6 +269,8 @@ def build():
         ("Construction management", "Estimating, procurement, trade coordination, documentation, and closeout."),
         ("Project delivery", "Scope, schedule, cost, and risk controls, with clear reporting to owners."),
         ("Data and reporting", "Analysis of project and operational data, delivered as reports and dashboards."),
+        ("SlipCurve", 'Our own software for construction and land work: scheduling, drawings, estimating, and GIS in '
+         'one workspace. <a href="/slipcurve/">See SlipCurve</a>.'),
     ]
     body = hero("Ferralith Consulting", "Advice grounded in <em>the work itself.</em>",
                 "Ferralith Consulting provides GIS and land-development consulting, construction management, "
