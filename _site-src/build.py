@@ -329,7 +329,7 @@ def build():
         ("Check with triangles", "Where a shape holds a triangle, the law of sines and cosines finds the same sizes "
                                  "another way."),
         ("Press the keys", "The keys for each calculation play on a working calculator: the Ferralith S&#8209;30, "
-                           "S&#8209;32, S&#8209;50, N&#8209;99, R&#8209;15 RPN or G&#8209;2 CAS."),
+                           "S&#8209;32, S&#8209;50, N&#8209;99, R&#8209;15 RPN, G&#8209;2 CAS or P&#8209;1 CAS."),
     ]))
     shapes += '<h3 class="steps-h">How it works</h3><div class="grid grid-3">%s</div>' % steps
     body += section("Shape Canvas", shapes, "shape-canvas")
