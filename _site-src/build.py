@@ -159,11 +159,11 @@ BOOKS = [
      "Practice for every chapter of the textbook, with fillable pages for working on screen or in print."),
     ("Trades Numeracy", "Answer Key",
      "Worked answers for the Trades Numeracy Exercise Book."),
-    ("Skills for Success", "Learner Textbook",
-     "A learner textbook covering the nine skills in Canada's Skills for Success framework, for "
-     "learning, work, and community."),
-    ("Skills for Success", "Practitioner Guide",
-     "A guide for instructors teaching the nine Skills for Success."),
+    ("Nine Skills", "Learner Textbook",
+     "A learner textbook covering nine skills for learning, work, and community: reading, writing, numeracy, "
+     "digital, problem solving, communication, collaboration, adaptability, and creativity and innovation."),
+    ("Nine Skills", "Practitioner Guide",
+     "A guide for instructors teaching the nine skills, with lesson plans, observation tools, and answer guidance."),
 ]
 
 
@@ -179,7 +179,7 @@ def build():
         card("Ferralith Consulting", "GIS and land-development consulting, construction management, and project delivery, "
              'run on <a href="/slipcurve/">SlipCurve</a>, our software for construction and land work.',
              "/consulting/", "Consulting", art.division_art("consulting")),
-        card("Ferralith Learning", "Textbooks, exercise books, and learning tools for the trades and Skills for Success.",
+        card("Ferralith Learning", "Textbooks, exercise books, and learning tools for trades numeracy and workplace skills.",
              "/learning/", "Learning", art.division_art("learning")),
         card("Ferralith Interactive", "Games for PC, mobile, and console, including The Hollow March, a dark-fantasy action RPG.",
              "/interactive/", "Interactive", art.division_art("interactive")),
@@ -211,7 +211,7 @@ def build():
     body += section("Our divisions", '<div class="divisions">%s</div>' % "".join([
         card("Ferralith Consulting", 'Construction, project, GIS, and data consulting, with <a href="/slipcurve/">SlipCurve</a>, '
              "our software for construction and land work.", "/consulting/", "Consulting"),
-        card("Ferralith Learning", "Books and learning tools for the trades and Skills for Success.", "/learning/", "Learning"),
+        card("Ferralith Learning", "Books and learning tools for trades numeracy and workplace skills.", "/learning/", "Learning"),
         card("Ferralith Interactive", "Original and educational games.", "/interactive/", "Interactive"),
     ]))
     body += section("Where we are", '<p class="big">Ferralith Group Inc. is based in British Columbia, Canada, '
@@ -310,7 +310,7 @@ def build():
            '<div class="sims">%s</div>' % sims)
     body = hero("Ferralith Learning", "Books and tools for <em>the trades.</em>",
                 "Ferralith Learning publishes textbooks, exercise books, and learning tools for trades numeracy "
-                "and the Skills for Success.")
+                "and workplace skills.")
     body += section("Books", (
         '<div class="table-wrap"><table class="cat"><thead><tr><th>Title</th><th>About</th><th>Formats</th>'
         '<th>Status</th></tr></thead><tbody>%s</tbody></table></div>') % rows)
@@ -329,7 +329,7 @@ def build():
         ("Check with triangles", "Where a shape holds a triangle, the law of sines and cosines finds the same sizes "
                                  "another way."),
         ("Press the keys", "The keys for each calculation play on a working calculator: the Ferralith S&#8209;30, "
-                           "S&#8209;32, S&#8209;50, N&#8209;99 or R&#8209;15 RPN."),
+                           "S&#8209;32, S&#8209;50, N&#8209;99, R&#8209;15 RPN or G&#8209;2 CAS."),
     ]))
     shapes += '<h3 class="steps-h">How it works</h3><div class="grid grid-3">%s</div>' % steps
     body += section("Shape Canvas", shapes, "shape-canvas")
@@ -338,7 +338,7 @@ def build():
                     'orders, write to <a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL))
     pages.append(page("/learning/", "Ferralith Learning | Ferralith Group Inc.",
                       "Ferralith Learning catalogue: Trades Numeracy textbook, exercise book, and answer key, "
-                      "Skills for Success books, and learning apps.", body))
+                      "Nine Skills books, and learning apps.", body))
 
     # Interactive
     shots = [
