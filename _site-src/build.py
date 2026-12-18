@@ -12,10 +12,10 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 BASE = "https://ferralith.com"
 OG_IMAGE = BASE + "/assets/brand/png/ferralith-og-1200x630.png"
 SLIPCURVE_APP = "https://gostrogis.github.io/SLIPCURVE/slipcurve-shell.html"
-CNC_APP = "/learning/apps/cnc-workshop/"
+CNC_DEMO = "/learning/cnc-demo/"
 CNC_SHOWCASE = [
-    (["CNC-221", "CNC-246", "CNC-093", "CNC-053", "CNC-164"], "Mill simulation", "Mill: facing, pockets, recesses and drilling"),
-    (["CNC-483", "CNC-436", "CNC-356", "CNC-458", "CNC-327"], "Lathe simulation", "Lathe: profiles, tapers, domes and grooves"),
+    ("mill", "Mill demonstration", "Mill: facing, pockets, recesses, slots and drilling"),
+    ("lathe", "Lathe demonstration", "Lathe: profiles, tapers, radii, domes and grooves"),
 ]
 HOLLOW_MARCH = "https://gostrogis.github.io/HOLLOW-MARCH/"
 HOLLOW_MARCH_PLAY = HOLLOW_MARCH + "fight/title/"
@@ -61,7 +61,7 @@ HEAD = """<!doctype html>
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=5">
+<link rel="stylesheet" href="/assets/site.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -296,20 +296,17 @@ def build():
                    for s, k, a in BOOKS)
     apps = "".join([
         card("CNC workshop", "A 3D mill and lathe simulator with machining projects, a program builder, and CAD imports.",
-             CNC_APP, tag="App"),
+             tag="App"),
         card("Shape Canvas", "Draw, measure, unfold, and export shapes.", tag="App"),
         card("Numeracy Hub", "Trades numeracy practice, calculators, and exams.", tag="App"),
     ])
     sims = "".join(
         '<figure class="sim"><iframe src="%sindex.html?embed=1&amp;playlist=%s" title="%s" loading="lazy" '
-        'allow="fullscreen"></iframe><figcaption>%s</figcaption></figure>' % (CNC_APP, ",".join(ids), title, cap)
-        for ids, title, cap in CNC_SHOWCASE)
-    cnc = ('<p class="big">The CNC workshop runs real NC programs on a 3D mill and lathe. Each project shows the '
-           'cutter, the workholding and the stock as the program cuts it, and every program can be downloaded.</p>'
-           '<div class="sims">%s</div>'
-           '<p class="actions"><a class="btn" href="%s">Open the CNC workshop</a>'
-           '<a class="btn ghost" href="%sprograms/projects/cnc-workshop-projects.zip" download>Download all programs (.zip)</a></p>'
-           % (sims, CNC_APP, CNC_APP))
+        'tabindex="-1"></iframe><figcaption>%s</figcaption></figure>' % (CNC_DEMO, machine, title, cap)
+        for machine, title, cap in CNC_SHOWCASE)
+    cnc = ('<p class="big">The CNC workshop runs real NC programs on a 3D mill and lathe. These demonstrations play '
+           'its machining projects one after another, each from the first cut to the finished part.</p>'
+           '<div class="sims">%s</div>' % sims)
     body = hero("Ferralith Learning", "Books and tools for <em>the trades.</em>",
                 "Ferralith Learning publishes textbooks, exercise books, and learning tools for trades numeracy "
                 "and the Skills for Success.")
@@ -317,7 +314,7 @@ def build():
         '<div class="table-wrap"><table class="cat"><thead><tr><th>Title</th><th>About</th><th>Formats</th>'
         '<th>Status</th></tr></thead><tbody>%s</tbody></table></div>') % rows)
     body += section("CNC workshop", cnc, "cnc")
-    body += section("Apps", '<div class="grid">%s</div><p class="note">Shape Canvas and Numeracy Hub are in development.</p>' % apps)
+    body += section("Apps", '<div class="grid">%s</div><p class="note">Apps are in development.</p>' % apps)
     body += section("Orders and enquiries", '<p class="big">For release dates, classroom sets, or institutional '
                     'orders, write to <a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL))
     pages.append(page("/learning/", "Ferralith Learning | Ferralith Group Inc.",
