@@ -62,7 +62,7 @@ HEAD = """<!doctype html>
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=7">
+<link rel="stylesheet" href="/assets/site.css?v=8">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -321,6 +321,17 @@ def build():
               'title="Shape Canvas demonstration" loading="lazy" tabindex="-1"></iframe><figcaption>Flat shapes, solids '
               'and their flat patterns, with the law of sines and cosines wherever a shape holds a triangle.</figcaption>'
               '</figure></div>' % SHAPE_DEMO)
+    steps = "".join(card(t, x, tag=str(n + 1)) for n, (t, x) in enumerate([
+        ("Place a shape", "Pick a flat shape or a solid. It is drawn to scale with each size labelled on it."),
+        ("Change a size", "Type a new value and every size worked out from it updates at once."),
+        ("Read the formulas", "Each answer shows its formula, the numbers put in, and the result, one step at a time."),
+        ("Turn and unfold", "Turn a solid in 3D to see it from any side, or unfold it to the flat pattern it is cut from."),
+        ("Check with triangles", "Where a shape holds a triangle, the law of sines and cosines finds the same sizes "
+                                 "another way."),
+        ("Press the keys", "The keys for each calculation play on a working calculator: the Ferralith S&#8209;30, "
+                           "S&#8209;32, S&#8209;50, N&#8209;99 or R&#8209;15 RPN."),
+    ]))
+    shapes += '<h3 class="steps-h">How it works</h3><div class="grid grid-3">%s</div>' % steps
     body += section("Shape Canvas", shapes, "shape-canvas")
     body += section("Apps", '<div class="grid">%s</div><p class="note">Apps are in development.</p>' % apps)
     body += section("Orders and enquiries", '<p class="big">For release dates, classroom sets, or institutional '
