@@ -95,13 +95,49 @@ def svg_width(name, h):
 CAROUSEL_JS = """<script>
 document.querySelectorAll('.carousel').forEach(function (c) {
   var t = c.querySelector('.track');
-  function go(d) { t.scrollBy({ left: d * t.clientWidth, behavior: 'smooth' }); }
+  var slides = Array.prototype.slice.call(t.querySelectorAll('.slide'));
+  var n = slides.length, at = 0, startX = null, swiped = false;
+  var cap = document.createElement('p');
+  cap.className = 'ring-cap';
+  cap.setAttribute('aria-live', 'polite');
+  c.appendChild(cap);
+  c.classList.add('ring');
+  function place() {
+    slides.forEach(function (s, k) {
+      var d = k - at;
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      var a = Math.abs(d);
+      var sc = a === 0 ? 1 : a === 1 ? 0.74 : 0.56;
+      s.style.transform = 'translateX(' + (d * 52) + '%) translateZ(' + (-a * 220) + 'px) rotateY(' + (-d * 24) + 'deg) scale(' + sc + ')';
+      s.style.opacity = a === 0 ? 1 : a === 1 ? 0.7 : a === 2 ? 0.32 : 0;
+      s.style.zIndex = 10 - a;
+      s.style.filter = a === 0 ? 'none' : 'brightness(' + (a === 1 ? 0.6 : 0.4) + ')';
+      s.style.pointerEvents = a <= 1 ? 'auto' : 'none';
+      s.setAttribute('aria-hidden', a === 0 ? 'false' : 'true');
+      s.dataset.d = d;
+    });
+    cap.textContent = slides[at].querySelector('figcaption').textContent;
+    t.scrollLeft = 0;
+  }
+  function go(step) { at = (at + step + n) % n; place(); }
   c.querySelector('.prev').addEventListener('click', function () { go(-1); });
   c.querySelector('.next').addEventListener('click', function () { go(1); });
+  slides.forEach(function (s) {
+    s.addEventListener('click', function () { if (swiped) { swiped = false; return; } var d = +s.dataset.d; if (d) go(d); });
+  });
   t.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
   });
+  t.addEventListener('pointerdown', function (e) { startX = e.clientX; swiped = false; });
+  t.addEventListener('pointerup', function (e) {
+    if (startX === null) return;
+    var dx = e.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 40) { swiped = true; go(dx < 0 ? 1 : -1); }
+  });
+  place();
 });
 </script>
 """

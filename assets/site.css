@@ -198,3 +198,11 @@ main{position:relative;z-index:0;overflow-x:clip}
 .carousel .prev{left:12px}
 .carousel .next{right:12px}
 @media (max-width:640px){.carousel .nav{width:38px;height:38px;font-size:24px;top:calc(50% - 40px)}}
+.carousel.ring .track{display:block;position:relative;overflow:hidden;overflow:clip;scroll-snap-type:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);aspect-ratio:100/41;border:0;border-radius:0;background:none;box-shadow:none;perspective:1400px;transform-style:preserve-3d;touch-action:pan-y;user-select:none}
+.carousel.ring .slide{scroll-snap-align:none;position:absolute;left:0;right:0;margin:0 auto;top:4%;transform-origin:50% 50%;width:66%;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px -24px rgba(0,0,0,.8);transition:transform .55s cubic-bezier(.2,.7,.2,1),opacity .55s,filter .55s;cursor:pointer;will-change:transform}
+.carousel.ring .slide img{pointer-events:none;-webkit-user-drag:none}
+.carousel.ring .slide figcaption{display:none}
+.carousel.ring .nav{top:calc(50% - 40px);z-index:20}
+.ring-cap{margin:14px auto 0;max-width:66%;text-align:center;color:var(--muted);font-size:.95rem;min-height:3em}
+@media (max-width:640px){.carousel.ring .track{aspect-ratio:100/50;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%)}.carousel.ring .slide{width:80%}.ring-cap{max-width:100%}.carousel.ring .nav{top:calc(50% - 50px)}}
+@media (prefers-reduced-motion:reduce){.carousel.ring .slide{transition:none}}
