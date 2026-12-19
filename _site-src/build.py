@@ -181,7 +181,7 @@ def build():
              "/consulting/", "Consulting", art.division_art("consulting")),
         card("Ferralith Learning", "Textbooks, exercise books, and learning tools for trades numeracy and workplace skills.",
              "/learning/", "Learning", art.division_art("learning")),
-        card("Ferralith Interactive", "Games for PC, mobile, and console, including The Hollow March, a dark-fantasy action RPG.",
+        card("Ferralith Interactive", "Games for PC, mobile, and console, including Hollow March, a dark-fantasy action RPG, and Hollow March Tactics.",
              "/interactive/", "Interactive", art.division_art("interactive")),
     ])
     body = ('<div class="wrap hero home"><div class="hero-text"><h1>Iron in the ground.<br><em>Work built on it.</em></h1>'
@@ -341,36 +341,56 @@ def build():
                       "Nine Skills books, and learning apps.", body))
 
     # Interactive
-    shots = [
-        ("hollow-march-title", "The title screen."),
-        ("hollow-march-rest-point", "A rest point at a brazier on a Dunmire floor."),
-        ("hollow-march-foes", "Named foes meet you on the floor."),
-        ("hollow-march-combat", "Combat on the floor, in whatever weather the march brings."),
-        ("hollow-march-pack", "Your pack and stash before you descend."),
-        ("hollow-march-floor", "Each floor is mapped as you explore it."),
+    def figures(prefix, shots):
+        return "".join('<li><figure><a href="/assets/interactive/%s.jpg"><img src="/assets/interactive/%s.jpg" '
+                       'width="%d" height="%d" loading="lazy" alt="%s: %s"></a><figcaption>%s</figcaption></figure></li>'
+                       % (n, n, w, h, prefix, c.split(". ")[0].rstrip("."), c) for n, w, h, c in shots)
+    tactics_shots = [
+        ("hmt-heel-of-the-loaf", 960, 540, "The Heel of the Loaf. Get whoever holds the heel to the far door."),
+        ("hmt-weight-of-one-old-woman", 960, 540, "The Weight of One Old Woman. The scale tips toward the plate with more people on it."),
+        ("hmt-season-with-a-cold-furnace", 800, 450, "A Season With a Cold Furnace. Hold two of the three dampers until the tenth stroke."),
+        ("hmt-oldest-passenger-first", 800, 450, "Oldest Passenger First. The basket moves for whoever has more people walking with it."),
+        ("hmt-street-that-burns", 800, 450, "The Street That Burns. Get three people out before the street burns down behind them."),
+        ("hmt-flaw-in-the-ninth", 800, 450, "The Flaw in the Ninth. Break three of the four moulds while the metal is still soft."),
+        ("hmt-rope-under-the-washhouse", 800, 450, "The Rope Under the Washhouse. The low floor floods, and wading costs time and breath."),
+        ("hmt-dry-land", 800, 450, "Dry Land. Take four of the six by the hand and bring them out by the west doors."),
+        ("hmt-parish-comes-to-supper", 800, 450, "The Parish Comes to Supper. Keep the supper on the table until the eighth stroke."),
+        ("hmt-both-crossings", 800, 450, "Both Crossings. The ferry moves for whichever side has more people on it."),
+        ("hmt-blue-candles", 800, 450, "Blue Candles. Light seven of the nine candles before the funeral boat passes."),
+        ("hmt-characters", 960, 540, "Two of the cast as character models."),
     ]
-    gallery = "".join('<li><figure><img src="/assets/interactive/%s.jpg" width="960" height="540" loading="lazy" '
-                      'alt="The Hollow March: %s"><figcaption>%s</figcaption></figure></li>'
-                      % (n, c.rstrip(".").lower(), c) for n, c in shots)
     body = hero("Ferralith Interactive", "Original worlds, <em>built to be explored.</em>",
                 "Ferralith Interactive develops games for PC, mobile, and console.")
-    body += section("The Hollow March", (
+    body += section("Hollow March", (
         '<p class="tag">Dark-fantasy action RPG</p>'
         '<div class="showcase"><video autoplay muted loop playsinline preload="metadata" width="1280" height="720" '
-        'poster="/assets/interactive/hollow-march-gameplay.jpg" aria-label="The Hollow March gameplay">'
+        'poster="/assets/interactive/hollow-march-gameplay.jpg" aria-label="Hollow March gameplay">'
         '<source src="/assets/interactive/hollow-march-gameplay.mp4" type="video/mp4"></video></div>'
-        '<p class="caption">Gameplay from The Hollow March.</p>'
-        '<p class="big" style="margin-top:28px">Descend through dungeon floors and face the named foes that hold them. '
-        'Rest at braziers, pack your provisions, and press deeper.</p>'
-        '<p class="actions"><a class="btn" href="%s">Play in your browser</a></p>') % HOLLOW_MARCH_PLAY)
-    body += section("Screenshots", '<ul class="gallery">%s</ul>' % gallery)
+        '<p class="caption">Gameplay from Hollow March.</p>'
+        '<p class="big" style="margin-top:28px">Start a character in the Sill Yard and go down into Dunmire with a '
+        'starting kit of three wound tinctures and a tin lantern. Rest at the braziers between fights, and fight '
+        'on through rain, snow and falling embers.</p>'
+        '<p class="actions"><a class="btn" href="%s">Play in your browser</a></p>'
+        '<div class="showcase" style="margin-top:36px"><img src="/assets/interactive/hollow-march-weather.jpg" '
+        'width="1200" height="450" loading="lazy" alt="Hollow March: one fight in six kinds of weather"></div>'
+        '<p class="caption">The same fight in six kinds of weather.</p>')
+        % HOLLOW_MARCH_PLAY)
+    body += section("Hollow March Tactics", (
+        '<p class="tag">Turn-based tactics</p>'
+        '<p class="big">A turn-based tactics game set in the same world. Every battle has its own goal, counted in '
+        'strokes: hold the dampers until the tenth stroke, walk a basket up to the gate, get three people out of '
+        'a burning street. Fighters move and strike on a grid, each with their own Move, Speed and Reach, and the '
+        'order of turns runs along the top of the screen.</p>'
+        '<p class="actions"><a class="btn" href="%s">Play in your browser</a></p>'
+        '<ul class="gallery" style="margin-top:36px">%s</ul>')
+        % (HOLLOW_MARCH + "tactics/", figures("Hollow March Tactics", tactics_shots)))
     body += section("Educational games", '<p class="big">Educational games that support Ferralith Learning '
                     'titles are in development.</p>')
     body += section("Contact", '<p class="big">For press and partnership enquiries, write to '
                     '<a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL))
     pages.append(page("/interactive/", "Ferralith Interactive | Ferralith Group Inc.",
-                      "Ferralith Interactive develops games for PC, mobile, and console, including The Hollow "
-                      "March, a dark-fantasy action RPG.", body))
+                      "Ferralith Interactive develops games for PC, mobile, and console, including Hollow "
+                      "March and Hollow March Tactics.", body))
 
     # Contact
     body = hero("Contact", "Get in touch.",
