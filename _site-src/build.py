@@ -92,6 +92,21 @@ def svg_width(name, h):
     return round(float(vb[2]) * h / float(vb[3]))
 
 
+CAROUSEL_JS = """<script>
+document.querySelectorAll('.carousel').forEach(function (c) {
+  var t = c.querySelector('.track');
+  function go(d) { t.scrollBy({ left: d * t.clientWidth, behavior: 'smooth' }); }
+  c.querySelector('.prev').addEventListener('click', function () { go(-1); });
+  c.querySelector('.next').addEventListener('click', function () { go(1); });
+  t.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+  });
+});
+</script>
+"""
+
+
 def page(path, title, desc, body):
     url = BASE + path
     nav = "".join('<a href="%s"%s>%s</a>' % (href, ' aria-current="page"' if href == path or (href, path) == ("/consulting/", "/slipcurve/") else "", label)
@@ -341,10 +356,23 @@ def build():
                       "Nine Skills books, and learning apps.", body))
 
     # Interactive
-    def figures(prefix, shots):
-        return "".join('<li><figure><a href="/assets/interactive/%s.jpg"><img src="/assets/interactive/%s.jpg" '
-                       'width="%d" height="%d" loading="lazy" alt="%s: %s"></a><figcaption>%s</figcaption></figure></li>'
-                       % (n, n, w, h, prefix, c.split(". ")[0].rstrip("."), c) for n, w, h, c in shots)
+    def carousel(label, prefix, shots):
+        slides = "".join('<figure class="slide"><img src="/assets/interactive/%s.jpg" width="%d" height="%d" '
+                         'loading="lazy" alt="%s: %s"><figcaption>%s</figcaption></figure>'
+                         % (n, w, h, prefix, c.split(". ")[0].rstrip("."), c) for n, w, h, c in shots)
+        return ('<div class="carousel" aria-roledescription="carousel" aria-label="%s">'
+                '<div class="track" tabindex="0">%s</div>'
+                '<button class="nav prev" type="button" aria-label="Previous picture">&#8249;</button>'
+                '<button class="nav next" type="button" aria-label="Next picture">&#8250;</button></div>') % (label, slides)
+    march_shots = [
+        ("hollow-march-title", 960, 540, "The title screen."),
+        ("hollow-march-rest-point", 960, 540, "A rest point at a brazier in Dunmire."),
+        ("hollow-march-foes", 960, 540, "Named foes meet you on the floor."),
+        ("hollow-march-combat", 960, 540, "Combat on a Dunmire floor."),
+        ("hollow-march-weather", 1200, 450, "One fight through rain, snow and falling embers."),
+        ("hollow-march-pack", 960, 540, "Your pack and stash before you descend."),
+        ("hollow-march-floor", 960, 540, "Each floor is mapped as you explore it."),
+    ]
     tactics_shots = [
         ("hmt-heel-of-the-loaf", 960, 540, "The Heel of the Loaf. Get whoever holds the heel to the far door."),
         ("hmt-weight-of-one-old-woman", 960, 540, "The Weight of One Old Woman. The scale tips toward the plate with more people on it."),
@@ -371,10 +399,8 @@ def build():
         'starting kit of three wound tinctures and a tin lantern. Rest at the braziers between fights, and fight '
         'on through rain, snow and falling embers.</p>'
         '<p class="actions"><a class="btn" href="%s">Play in your browser</a></p>'
-        '<div class="showcase" style="margin-top:36px"><img src="/assets/interactive/hollow-march-weather.jpg" '
-        'width="1200" height="450" loading="lazy" alt="Hollow March: one fight in six kinds of weather"></div>'
-        '<p class="caption">The same fight in six kinds of weather.</p>')
-        % HOLLOW_MARCH_PLAY)
+        '%s')
+        % (HOLLOW_MARCH_PLAY, carousel("Hollow March pictures", "Hollow March", march_shots)))
     body += section("Hollow March Tactics", (
         '<p class="tag">Turn-based tactics</p>'
         '<p class="big">A turn-based tactics game set in the same world. Every battle has its own goal, counted in '
@@ -382,8 +408,9 @@ def build():
         'a burning street. Fighters move and strike on a grid, each with their own Move, Speed and Reach, and the '
         'order of turns runs along the top of the screen.</p>'
         '<p class="actions"><a class="btn" href="%s">Play in your browser</a></p>'
-        '<ul class="gallery" style="margin-top:36px">%s</ul>')
-        % (HOLLOW_MARCH + "tactics/", figures("Hollow March Tactics", tactics_shots)))
+        '%s')
+        % (HOLLOW_MARCH + "tactics/", carousel("Hollow March Tactics pictures", "Hollow March Tactics", tactics_shots)))
+    body += CAROUSEL_JS
     body += section("Educational games", '<p class="big">Educational games that support Ferralith Learning '
                     'titles are in development.</p>')
     body += section("Contact", '<p class="big">For press and partnership enquiries, write to '
