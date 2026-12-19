@@ -62,7 +62,7 @@ HEAD = """<!doctype html>
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/site.css?v={cssv}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -107,11 +107,14 @@ document.querySelectorAll('.carousel').forEach(function (c) {
 """
 
 
+CSS_VERSION = __import__("hashlib").sha256(open(os.path.join(ROOT, "assets", "site.css"), "rb").read()).hexdigest()[:10]
+
+
 def page(path, title, desc, body):
     url = BASE + path
     nav = "".join('<a href="%s"%s>%s</a>' % (href, ' aria-current="page"' if href == path or (href, path) == ("/consulting/", "/slipcurve/") else "", label)
                   for href, label in NAV)
-    html = HEAD.format(title=title, desc=desc, url=url, og=OG_IMAGE, nav=nav,
+    html = HEAD.format(title=title, desc=desc, url=url, og=OG_IMAGE, nav=nav, cssv=CSS_VERSION,
                        logo_w=svg_width("ferralith-wordmark-dark.svg", 40)) + body + FOOT.format(
         email=EMAIL, tel=PHONE_TEL, phone=PHONE, foot_w=svg_width("ferralith-group-dark.svg", 44))
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
